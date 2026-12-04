@@ -674,7 +674,7 @@ function load(){
   try{const raw=localStorage.getItem(SAVEK);if(raw)r=parseSave(raw);if(!r){const bk=localStorage.getItem(BAKK);if(bk)r=parseSave(bk);}}catch(e){}
   if(!r)return false;S=r;return true;
 }
-const GAME_VER='2.5.3';
+const GAME_VER='2.5.4';
 async function forceUpdate(){
   save();
   try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();}if(window.caches){for(const k of await caches.keys())await caches.delete(k);}}catch(e){}
@@ -700,7 +700,7 @@ const baseHp=d=>2*Math.pow(1.75,d-1);
 const HEX=[];
 (function(){const s=.115;for(let r=-12;r<=12;r++)for(let q=-12;q<=12;q++){const x=s*Math.sqrt(3)*(q+r/2),y=s*1.5*r,d=Math.hypot(x,y);if(d>=.42&&d<=.885)HEX.push({x,y,d,s});}})();
 let blocks=[],comets=[],parts=[],floats=[],rips=[],kills=[],killQ=[];
-let T=0,wallGlow=0,shake=0,bannerT=0,streak=0,streakT=0,coinAcc=0,cpsT=0,bgH=190;
+let T=0,wallGlow=0,shake=0,bannerT=0,bannerM=2.2,streak=0,streakT=0,coinAcc=0,cpsT=0,bgH=190;
 let coinsFx=[],orbsFx=[],cf=0,lastGems=0,autoT=0,gold=null,goldT=45+Math.random()*45,bulk=false,lastTap=-9,critT=0,dispCoins=0,zoom=0,ts=1,flashA=0,coinPop=0,comboP=0,vibT=0,tcN=0,tcT=-9,evT=45+Math.random()*30,mets=[],metQ=0,metTm=0,metHit=0,metTot=0,metAct=false,gcr=null,wild=null,chunks=[],zp=[],lastIn=0,ready=false;
 function genBoard(){
   const d=S.depth;blocks=[];const bh=baseHp(d);
@@ -712,7 +712,7 @@ function genBoard(){
     for(let i=0;i<n;i++){const c=cells[i],hp=Math.max(1,Math.round(bh*(.8+.4*rnd())));
       blocks.push({x:c.x,y:c.y,s:c.s,rc:c.s*.866,hp,max:hp,boss:false,hue:(CRY[Math.floor((d-1)/10)%6][Math.floor(rnd()*3)]+rnd()*14-7+360)%360,sc:0,delay:i*.025,flash:0,dead:false,seed:rnd(),cr:crackSet()});}
   }
-  bannerT=2.2;
+  bannerT=bannerM=(d%10===0?3.6:2.2);
   if(d%10===0&&!SIM){shake=Math.max(shake,9);sBoom();tipOnce('boss1','Cristal géant ! Il résiste mieux : améliore tes comètes et tes dégâts.');}
 }
 function crackSet(){const a=[];for(let k=0;k<3;k++){const ang=rnd()*6.283,pts=[];let x=0,y=0;for(let i=0;i<4;i++){const l=.28+.2*i;x=Math.cos(ang+(rnd()-.5)*.7)*l;y=Math.sin(ang+(rnd()-.5)*.7)*l;pts.push([x,y]);}a.push(pts);}return a;}
@@ -1664,7 +1664,7 @@ function render(dt){
   g.globalCompositeOperation='lighter';idx.forEach((k,i)=>{g.globalAlpha=wts[i];g.drawImage(PY[k].c,0,0,CW,CH);});g.globalAlpha=1;g.globalCompositeOperation='source-over';}
   if(P.flash&&flashA>0){const fg=g.createRadialGradient(CX,CY,0,CX,CY,AR*1.2);fg.addColorStop(0,`rgba(255,255,255,${flashA*.55})`);fg.addColorStop(1,`rgba(160,255,240,0)`);g.globalCompositeOperation='lighter';g.fillStyle=fg;g.fillRect(0,0,CW,CH);g.globalCompositeOperation='source-over';}
   // introduction du boss + barre de vie
-  if(S.depth%10===0&&bannerT>0){const a=Math.min(1,bannerT*1.2)*Math.min(1,(2.2-bannerT)*2.5)*.55;const vg=g.createRadialGradient(CX,CY,AR*.2,CX,CY,AR*1.5);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,`rgba(0,0,0,${a})`);g.fillStyle=vg;g.fillRect(0,0,CW,CH);}
+  if(S.depth%10===0&&bannerT>0){const a=Math.min(1,bannerT*1.2)*Math.min(1,(bannerM-bannerT)*2.5)*.55;const vg=g.createRadialGradient(CX,CY,AR*.2,CX,CY,AR*1.5);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,`rgba(0,0,0,${a})`);g.fillStyle=vg;g.fillRect(0,0,CW,CH);}
   {const bb=blocks.find(b=>b.boss&&!b.dead&&b.sc>.3);
    if(bb){const w=AR*1.1,x0=CX-w/2,y0=CY+AR*.94,h=8,bo=bossOf(S.depth);bb._dh=bb._dh===undefined?bb.hp:bb._dh+(bb.hp-bb._dh)*Math.min(1,dt*5);
      g.globalAlpha=Math.min(1,bb.sc);g.fillStyle='rgba(0,0,0,.55)';rbar(x0-2,y0-2,w+4,h+4);g.fill();
@@ -1680,8 +1680,15 @@ function render(dt){
   for(const f of floats){const a=clamp(f.l/f.ml*1.5,0,1);g.globalAlpha=a;g.font=`600 ${f.size}px Geist,system-ui,sans-serif`;g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.55)';g.lineJoin='round';
     g.strokeText(f.txt,CX+f.x*AR,CY+f.y*AR);g.fillStyle=f.col;g.fillText(f.txt,CX+f.x*AR,CY+f.y*AR);}
   g.globalAlpha=1;
-  if(bannerT>0){const a=clamp(Math.min(bannerT,2.2-bannerT)*3,0,1);g.globalAlpha=a*.9;g.font=`200 ${Math.max(28,AR*.22)}px Geist,system-ui,sans-serif`;g.fillStyle='#e9fffb';g.shadowColor='rgba(52,232,200,.7)';g.shadowBlur=18;
-    const bo=S.depth%10===0?bossOf(S.depth):null;g.fillText(bo?bo.n.toUpperCase():'PROFONDEUR '+S.depth,CX,CY-AR*.05);g.shadowBlur=0;if(bo){g.font=`300 ${Math.max(12,AR*.06)}px Geist,system-ui,sans-serif`;g.fillStyle='#b9dcd6';g.fillText('Cristal géant · '+bo.d,CX,CY+AR*.08);}g.globalAlpha=1;}
+  if(bannerT>0){const a=clamp(Math.min(bannerT,bannerM-bannerT)*3,0,1),bo=S.depth%10===0?bossOf(S.depth):null;
+    if(!bo){g.globalAlpha=a*.9;g.font=`200 ${Math.max(28,AR*.22)}px Geist,system-ui,sans-serif`;g.fillStyle='#e9fffb';g.shadowColor='rgba(52,232,200,.7)';g.shadowBlur=18;g.fillText('PROFONDEUR '+S.depth,CX,CY-AR*.05);g.shadowBlur=0;g.globalAlpha=1;}
+    else{const fs=Math.max(26,Math.min(AR*.19,CW*.1)),ds=Math.max(13,AR*.07),W=AR*1.72,words=('Cristal géant · '+bo.d).split(' '),ls=[];let cur='';
+      g.font=`500 ${ds}px Geist,system-ui,sans-serif`;for(const w of words){const t=cur?cur+' '+w:w;if(g.measureText(t).width>W&&cur){ls.push(cur);cur=w;}else cur=t;}ls.push(cur);
+      const bh=fs*1.25+ls.length*ds*1.35+ds*1.1,y0=CY-bh/2,hc=`hsl(${bo.hu},90%,62%)`;
+      g.globalAlpha=a;const gr=g.createLinearGradient(0,y0,0,y0+bh);gr.addColorStop(0,'rgba(4,8,14,0)');gr.addColorStop(.18,'rgba(4,8,14,.82)');gr.addColorStop(.82,'rgba(4,8,14,.82)');gr.addColorStop(1,'rgba(4,8,14,0)');g.fillStyle=gr;g.fillRect(CX-AR*1.05,y0-ds*.4,AR*2.1,bh+ds*.8);
+      g.font=`800 ${fs}px Geist,system-ui,sans-serif`;g.fillStyle='#fff';g.shadowColor=hc;g.shadowBlur=26;g.fillText(bo.n.toUpperCase(),CX,y0+fs*.6);g.fillText(bo.n.toUpperCase(),CX,y0+fs*.6);g.shadowBlur=0;
+      g.fillStyle=hc;g.fillRect(CX-AR*.28,y0+fs*1.15,AR*.56,2);
+      g.font=`500 ${ds}px Geist,system-ui,sans-serif`;g.fillStyle='#e6f2f0';ls.forEach((t,k)=>g.fillText(t,CX,y0+fs*1.3+ds*.9+k*ds*1.35));g.globalAlpha=1;}}
   if(tutoOn()&&bannerT<=0){
     const tb=blocks.find(b=>!b.dead&&b.sc>.9),px=tb?CX+tb.x*AR:CX,py=tb?CY+tb.y*AR:CY,pp=(T*1.3)%1;
     for(const [w,c] of [[8,`rgba(0,0,0,${(1-pp)*.5})`],[3,`rgba(255,255,255,${1-pp})`]]){g.lineWidth=w;g.strokeStyle=c;g.beginPath();g.arc(px,py,12+pp*38,0,7);g.stroke();}
