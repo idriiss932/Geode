@@ -307,11 +307,11 @@ html,body{background:#05060a}
 .rc .rci{height:46px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45));animation:rci 2.4s ease-in-out .8s infinite alternate}
 @keyframes rci{to{transform:translateY(-3px)}}
 .rc b{display:block;font-size:18px;margin-top:6px;font-variant-numeric:tabular-nums;text-shadow:0 0 12px var(--rc)}.rc span{font-size:11px;color:var(--dim)}
-#cho .cbtns{display:flex;gap:10px;margin-top:14px;min-height:48px}#cho .cbtns .g{flex:none;padding:13px 22px;font-size:15px;animation:rce .5s both}
+#cho .cbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px;min-height:48px}#cho .cbtns .g{flex:none;padding:13px 22px;font-size:15px;animation:rce .5s both}
 .pc2{display:flex;align-items:center;gap:11px;text-align:left;padding:11px}
 .pc2 .pi2{flex:none;width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.14),rgba(255,255,255,.02));border:1.5px solid var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 35%,transparent)}
 .pc2 .tx{flex:1;min-width:0}.pc2 .nm{font-size:15px;font-weight:600}.pc2 .ds{font-size:11.5px;color:var(--dim);line-height:1.3;margin-top:2px}.pc2 .own{font-size:11px;margin-top:4px;color:var(--c)}
-.pc2 .cb{flex:none;width:92px;display:flex;flex-direction:column;gap:6px}.pc2 .cb .g{flex:none;width:100%;padding:7px 2px}
+.pc2 .cb{flex:none;width:92px;display:flex;flex-direction:column;gap:6px}.pc2 .cb .g{flex:none;width:100%;padding:7px 2px}.pc2 .orow{display:flex;gap:4px}.pc2 .orow .ob{flex:1;min-width:0}.pc2 .orow .ab{flex:none;width:38px;font-size:11px;padding:7px 0}
 #fpsc{position:fixed;left:6px;bottom:4px;z-index:50;font:10px monospace;color:#9fe;opacity:.7;pointer-events:none}
 #set .jcal{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0 6px}#set .jcal i{font-style:normal;height:34px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--dim)}
 #set .jcal i.on{background:linear-gradient(180deg,#ffdc92,#ffb340);color:#2b1700;border-color:transparent;font-weight:600}#set .jcal i.nx{border-color:var(--amber);color:var(--amber)}#set .jcal i.ms{font-size:15px}
@@ -674,7 +674,7 @@ function load(){
   try{const raw=localStorage.getItem(SAVEK);if(raw)r=parseSave(raw);if(!r){const bk=localStorage.getItem(BAKK);if(bk)r=parseSave(bk);}}catch(e){}
   if(!r)return false;S=r;return true;
 }
-const GAME_VER='2.5.0';
+const GAME_VER='2.5.1';
 async function forceUpdate(){
   save();
   try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();}if(window.caches){for(const k of await caches.keys())await caches.delete(k);}}catch(e){}
@@ -1244,12 +1244,12 @@ const FREE_H=3,chestName=t=>CHS[t].n;
 function giveChest(t,quiet){S.chests[t]++;if(!SIM&&!quiet){toast('📦 '+CHS[t].n+' obtenu ! (onglet Boutique)');sGem();}}
 function rollChest(t){
   const d=CHS[t],out=[],cps=Math.max(S.cps,.5);
-  let c=cps*60*d.mins*(.8+Math.random()*.5);c=Math.max(c,40+S.depth*25);S.coins+=c;S.total+=c;out.push({k:'coin',v:'+'+fmt(c),l:'pièces'});
+  let c=cps*60*d.mins*(.8+Math.random()*.5);c=Math.max(c,40+S.depth*25);S.coins+=c;S.total+=c;out.push({k:'coin',v:'+'+fmt(c),l:'pièces',n:c});
   let g=0;if(Math.random()<d.gp)g=d.gem[0]+Math.floor(Math.random()*(d.gem[1]-d.gem[0]+1));
-  if(g>0){S.gems+=g;out.push({k:'gem',v:'+'+g,l:g>1?'gemmes':'gemme'});}
-  if(Math.random()<d.bp){const ks=Object.keys(BOOSTDEF),k=ks[Math.floor(Math.random()*ks.length)],sec=Math.round(BOOSTDEF[k].dur*(t==='c'?.5:t==='r'?.75:1));S.boost[k]+=sec;out.push({k:'boost',v:fmtT(sec),l:BOOSTDEF[k].n,b:k});}
-  if(d.sp&&Math.random()<d.sp){S.stars++;out.push({k:'star',v:'+1',l:'étoile ★'});}
-  if(t==='e'&&Math.random()<.3){S.chests.r++;out.push({k:'chest',v:'+1',l:'coffre rare',t:'r'});}
+  if(g>0){S.gems+=g;out.push({k:'gem',v:'+'+g,l:g>1?'gemmes':'gemme',n:g});}
+  if(Math.random()<d.bp){const ks=Object.keys(BOOSTDEF),k=ks[Math.floor(Math.random()*ks.length)],sec=Math.round(BOOSTDEF[k].dur*(t==='c'?.5:t==='r'?.75:1));S.boost[k]+=sec;out.push({k:'boost',v:fmtT(sec),l:BOOSTDEF[k].n,b:k,n:sec});}
+  if(d.sp&&Math.random()<d.sp){S.stars++;out.push({k:'star',v:'+1',l:'étoile ★',n:1});}
+  if(t==='e'&&Math.random()<.3){S.chests.r++;out.push({k:'chest',v:'+1',l:'coffre rare',t:'r',n:1});}
   S.stats.chests++;return out;
 }
 const DEALS=[
@@ -1297,11 +1297,17 @@ function closeChest(){const m=$('cho');if(!m)return;m.classList.remove('on');set
 function countUp(el,txt,ms){const m=txt.match(/^\+?([\d.,]+)([A-Za-z]*)$/);if(!m||!window.requestAnimationFrame){el.textContent=txt;return;}
   const tgt=parseFloat(m[1].replace(',','.')),suf=m[2],dec=(m[1].split(/[.,]/)[1]||'').length,t0=performance.now();
   const f=n=>{const k=Math.min(1,(n-t0)/ms),e=1-Math.pow(1-k,3);el.textContent='+'+(tgt*e).toFixed(dec)+suf;if(k<1)requestAnimationFrame(f);else el.textContent=txt;};requestAnimationFrame(f);}
-function openChest(t){
+function aggChest(L){const A=[],f=(k,x)=>A.find(a=>a.k===k&&(x===undefined||a.b===x||a.t===x));
+  for(const it of L){const key=it.k==='boost'?it.b:it.k==='chest'?it.t:undefined;let a=f(it.k,key);if(!a){a=Object.assign({},it,{n:0});A.push(a);}a.n+=it.n;}
+  for(const a of A){if(a.k==='coin')a.v='+'+fmt(a.n);else if(a.k==='gem'){a.v='+'+a.n;a.l=a.n>1?'gemmes':'gemme';}else if(a.k==='star'){a.v='+'+a.n;a.l=a.n>1?'étoiles ★':'étoile ★';}
+    else if(a.k==='boost')a.v=fmtT(a.n);else if(a.k==='chest'){a.v='+'+a.n;a.l=a.n>1?'coffres rares':'coffre rare';}}
+  const o={coin:0,gem:1,star:2,chest:3,boost:4};return A.sort((x,y)=>o[x.k]-o[y.k]);}
+function openChest(t,cnt){
   if(chOpen||!S.chests[t]||SIM)return false;
-  chOpen=true;S.chests[t]--;const items=rollChest(t);save();
+  cnt=Math.max(1,Math.min(cnt||1,S.chests[t],50));
+  chOpen=true;S.chests[t]-=cnt;let items=[];for(let i=0;i<cnt;i++)items=items.concat(rollChest(t));if(cnt>1)items=aggChest(items);save();
   const m=document.createElement('div');m.id='cho';m.className='t-'+t;m.style.setProperty('--gl',CPAL[t].glow);m.style.setProperty('--bd',CPAL[t].band);
-  m.innerHTML=`<div class="cname">${CH_NAMES[t]}</div><div class="cstage"><div class="rays"></div><div class="cglow"></div><div class="cring"></div><div class="chw drop">${chestArt(t,270)}</div><div class="cdust"></div></div><div class="cprompt"><i></i>Touche le coffre</div><div class="crew"></div><div class="cbtns"></div><div class="cflash"></div>`;
+  m.innerHTML=`<div class="cname">${CH_NAMES[t]}${cnt>1?' ×'+cnt:''}</div><div class="cstage"><div class="rays"></div><div class="cglow"></div><div class="cring"></div><div class="chw drop">${chestArt(t,270)}</div><div class="cdust"></div></div><div class="cprompt"><i></i>Touche le coffre</div><div class="crew"></div><div class="cbtns"></div><div class="cflash"></div>`;
   document.body.appendChild(m);requestAnimationFrame(()=>m.classList.add('on'));
   const chw=m.querySelector('.chw'),st=m.querySelector('.cstage'),pr=m.querySelector('.cprompt'),rw=m.querySelector('.crew'),bt=m.querySelector('.cbtns');
   setTimeout(()=>{chw.classList.remove('drop');chw.classList.add('idle');m.classList.add('landed');sThud();},900);
@@ -1316,9 +1322,10 @@ function openChest(t){
       card.innerHTML=`<div class="rci">${ic}</div><b>${it.k==='coin'||it.k==='gem'||it.k==='star'?'+0':it.v}</b><span>${it.l}</span>`;rw.appendChild(card);
       if(it.k==='coin'||it.k==='gem'||it.k==='star')countUp(card.querySelector('b'),it.v,700);
       (it.k==='gem'||it.k==='star'||it.k==='chest')?sGem():sPop(i);},1500+i*420));
-    later(()=>{const more=S.chests[t]>0;bt.innerHTML=(more?`<button class="g am" id="cmore">Ouvrir un autre (${S.chests[t]})</button>`:'')+'<button class="g vi" id="cok">Continuer</button>';
-      const ok=bt.querySelector('#cok'),mo=bt.querySelector('#cmore');ok.addEventListener('click',()=>{initAudio();closeChest();});
-      if(mo)mo.addEventListener('click',()=>{initAudio();const mm=$('cho');if(mm)mm.remove();chOpen=false;openChest(t);});},1500+items.length*420+450);};
+    later(()=>{const more=S.chests[t]>0;bt.innerHTML=(more&&S.chests[t]>1?`<button class="g am" id="call">Tout ouvrir (${S.chests[t]})</button>`:'')+(more?`<button class="g am" id="cmore">Ouvrir un autre (${S.chests[t]})</button>`:'')+'<button class="g vi" id="cok">Continuer</button>';
+      const ok=bt.querySelector('#cok'),mo=bt.querySelector('#cmore'),ca=bt.querySelector('#call');ok.addEventListener('click',()=>{initAudio();closeChest();});
+      if(mo)mo.addEventListener('click',()=>{initAudio();const mm=$('cho');if(mm)mm.remove();chOpen=false;openChest(t);});
+      if(ca)ca.addEventListener('click',()=>{initAudio();const mm=$('cho');if(mm)mm.remove();chOpen=false;openChest(t,S.chests[t]);});},1500+items.length*420+450);};
   st.addEventListener('click',doOpen);
   return true;
 }
@@ -1385,8 +1392,9 @@ function buildList(){
      ui.free={ds:el.querySelector('.ds'),b:el.querySelector('.g')};holdBind(ui.free.b,f=>{if(!claimFree()){if(f!==false){sDeny();toast('Prochain coffre offert dans '+fmtDur(freeLeft()));}return false;}sBoost();openChest('c');return true;});listEl.appendChild(el);}
     ui.tier={};
     for(const t of ['c','r','e']){const d=CHS[t],el=document.createElement('div');el.className='cd wide pc2';el.style.setProperty('--c',d.col);
-      el.innerHTML='<div class="pi2">'+chestArt(t,52)+'</div><div class="tx"><div class="nm">'+d.n+'</div><div class="ds">'+d.d+'</div><div class="own"></div></div><div class="cb"><button class="g vi bb"></button><button class="g am ob"></button></div>';
-      const o={own:el.querySelector('.own'),bb:el.querySelector('.bb'),ob:el.querySelector('.ob')};
+      el.innerHTML='<div class="pi2">'+chestArt(t,52)+'</div><div class="tx"><div class="nm">'+d.n+'</div><div class="ds">'+d.d+'</div><div class="own"></div></div><div class="cb"><button class="g vi bb"></button><div class="orow"><button class="g am ob"></button><button class="g am ab"></button></div></div>';
+      const o={own:el.querySelector('.own'),bb:el.querySelector('.bb'),ob:el.querySelector('.ob'),ab:el.querySelector('.ab')};
+      o.ab.textContent='Tout';o.ab.addEventListener('click',()=>{initAudio();if(S.chests[t]>1)openChest(t,S.chests[t]);});
       holdBind(o.bb,f=>buyChest(t));holdBind(o.ob,f=>{if(!S.chests[t]){if(f!==false){sDeny();toast('Aucun '+d.n.toLowerCase()+' : achète-en un ou trouve-en en jouant');}return false;}openChest(t);return false;});
       listEl.appendChild(el);ui.tier[t]=o;}
     sct('Offres du jour');
@@ -1462,7 +1470,7 @@ function refreshUI(force){
       if(l>=d.max)setBtn(o.b,'MAX',false);else{const up=plan(k=>S.up[o.k]+k>=d.max?null:d.base*Math.pow(d.g,S.up[o.k]+k));setBtn(o.b,(BMULT[bm]===1?'Niv. '+l:'+'+Math.max(1,up.cnt)+' niv.')+'<small>'+fmt(up.sum)+'</small>',up.cnt>0);}}
   }else if(tab==='boosts'){
     if(ui.free){const rd=freeReady(),tx=rd?'Un coffre commun t’attend !':'Prochain coffre dans '+fmtDur(freeLeft());if(ui.free.ds.textContent!==tx)ui.free.ds.textContent=tx;setBtn(ui.free.b,rd?'Ouvrir<small>gratuit</small>':'<small>'+fmtDur(freeLeft())+'</small>',rd);}
-    if(ui.tier)for(const t in ui.tier){const o=ui.tier[t],n=S.chests[t],tx='En stock : '+n;if(o.own.textContent!==tx)o.own.textContent=tx;setBtn(o.bb,'Acheter<small>'+CHS[t].price+' ◆</small>',S.gems>=CHS[t].price);setBtn(o.ob,'Ouvrir<small>'+n+'</small>',n>0);}
+    if(ui.tier)for(const t in ui.tier){const o=ui.tier[t],n=S.chests[t],tx='En stock : '+n;if(o.own.textContent!==tx)o.own.textContent=tx;setBtn(o.bb,'Acheter<small>'+CHS[t].price+' ◆</small>',S.gems>=CHS[t].price);setBtn(o.ob,'Ouvrir<small>'+n+'</small>',n>0);o.ab.style.display=n>1?'':'none';}
     if(ui.deals)for(const o of ui.deals){const done=S.shop.db.includes(o.df.id);setBtn(o.b,done?'Acheté':'Acheter<small>'+o.df.cost+' ◆</small>',!done&&S.gems>=o.df.cost);}
     for(const o of ui.rows){const d=BOOSTDEF[o.k],t=S.boost[o.k];o.tm.style.width=Math.min(100,t/d.dur*100)+'%';
       setBtn(o.b,(t>0?'Prolonger':'Activer')+'<small>'+d.cost+' ◆</small>',S.gems>=d.cost);}
@@ -1849,7 +1857,7 @@ function frame(now){
   saveT+=dt;if(saveT>6){saveT=0;save();}
   requestAnimationFrame(frame);
 }
-if(window.__GEODE_TEST)window.__GEODE_TEST({buyTal,respecTal,TAL,TL,transcend,wkEnsure,wkCheck,spawnEvent,tapAt,hitGcr,collectWild,catchMeteor,tipOnce,get mets(){return mets;},get gcr(){return gcr;},get wild(){return wild;},get tcN(){return tcN;},get chunks(){return chunks;},quickBoost,ACHS,achCheck,dcEnsure,dcCheck,DCD,RELICS,RM,pickRelic,relChoices,cdxList,cdxScan,bossOf,SKINS,skinHue,openJournal,genBoard,get blocks(){return blocks;},get cdxN(){return cdxN;},renderRel,CH:CHS,DEALS,buyChest,buyDeal,claimFree,freeReady,giveChest,rollChest,openChest,todaysDeals,firePow,powAction,POWS,pcd,openSettings,closeSettings,P,get S(){return S;},set S(v){S=v;},save,load,sanitize,exportSave,decodeSave,importCode,resetGame,step,frame,buildList,buildTabs,setTab:t=>{tab=t;buildList();},refreshUI,fireNova,ascend,claimAll,dailyClaim,offlineGain,setQMode,get qLevel(){return qLevel;},fmt});
+if(window.__GEODE_TEST)window.__GEODE_TEST({openChest,aggChest,buyTal,respecTal,TAL,TL,transcend,wkEnsure,wkCheck,spawnEvent,tapAt,hitGcr,collectWild,catchMeteor,tipOnce,get mets(){return mets;},get gcr(){return gcr;},get wild(){return wild;},get tcN(){return tcN;},get chunks(){return chunks;},quickBoost,ACHS,achCheck,dcEnsure,dcCheck,DCD,RELICS,RM,pickRelic,relChoices,cdxList,cdxScan,bossOf,SKINS,skinHue,openJournal,genBoard,get blocks(){return blocks;},get cdxN(){return cdxN;},renderRel,CH:CHS,DEALS,buyChest,buyDeal,claimFree,freeReady,giveChest,rollChest,openChest,todaysDeals,firePow,powAction,POWS,pcd,openSettings,closeSettings,P,get S(){return S;},set S(v){S=v;},save,load,sanitize,exportSave,decodeSave,importCode,resetGame,step,frame,buildList,buildTabs,setTab:t=>{tab=t;buildList();},refreshUI,fireNova,ascend,claimAll,dailyClaim,offlineGain,setQMode,get qLevel(){return qLevel;},fmt});
 ready=true;requestAnimationFrame(frame);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){save();notifSchedule();}else{wakeSet();notifCancel();}});
 addEventListener('pagehide',save);
