@@ -674,7 +674,7 @@ function load(){
   try{const raw=localStorage.getItem(SAVEK);if(raw)r=parseSave(raw);if(!r){const bk=localStorage.getItem(BAKK);if(bk)r=parseSave(bk);}}catch(e){}
   if(!r)return false;S=r;return true;
 }
-const GAME_VER='2.5.2';
+const GAME_VER='2.5.3';
 async function forceUpdate(){
   save();
   try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();}if(window.caches){for(const k of await caches.keys())await caches.delete(k);}}catch(e){}
@@ -845,12 +845,13 @@ function nextDepth(){
   genBoard();if(!SIM){sDepth();novaSeen();powSeen();flashA=Math.max(flashA,.45);zoom=Math.max(zoom,.035);rips.push({x:0,y:0,r:.1,mr:1.15,l:.9,ml:.9,h:TC[0]});rips.push({x:0,y:0,r:.05,mr:1,l:.7,ml:.7,h:50});}
 }
 function hitBlock(b,c){
-  const dmg=dmgOf(c.t);damageBlock(b,dmg,true);
+  const dmg=dmgOf(c.t);damageBlock(b,dmg,true);if(magnetT>0)c.mh=.28;
   if(!SIM)sHit(c.t,c.x);
 }
 function moveComet(c,dt){
-  if(magnetT>0){let bd=1e9,bx=0,by=0;for(const b of blocks){if(b.dead)continue;const dx=b.x-c.x,dy=b.y-c.y,q=dx*dx+dy*dy;if(q<bd){bd=q;bx=b.x;by=b.y;}}
-    if(bd<1e9){const d=Math.sqrt(bd)||1e-6,k=Math.min(1,dt*5);c.vx+=((bx-c.x)/d-c.vx)*k;c.vy+=((by-c.y)/d-c.vy)*k;const m=Math.hypot(c.vx,c.vy)||1;c.vx/=m;c.vy/=m;}}
+  if(c.mh>0)c.mh-=dt;
+  if(magnetT>0&&!(c.mh>0)){let bd=1e9,tb=null;for(const b of blocks){if(b.dead)continue;const dx=b.x-c.x,dy=b.y-c.y,q=dx*dx+dy*dy;if(q<bd){bd=q;tb=b;}}
+    if(tb){const d=Math.sqrt(bd)||1e-6,near=d-tb.rc<.5,k=near?1:Math.min(1,dt*5);c.vx+=((tb.x-c.x)/d-c.vx)*k;c.vy+=((tb.y-c.y)/d-c.vy)*k;const m=Math.hypot(c.vx,c.vy)||1;c.vx/=m;c.vy/=m;}}
   const sp=cometSpeed(),cr=cometR(c.t),n=Math.max(1,Math.ceil(sp*dt/(cr*.7))),h=dt/n;
   for(let i=0;i<n;i++){
     c.x+=c.vx*sp*h;c.y+=c.vy*sp*h;
@@ -1860,7 +1861,7 @@ function frame(now){
   saveT+=dt;if(saveT>6){saveT=0;save();}
   requestAnimationFrame(frame);
 }
-if(window.__GEODE_TEST)window.__GEODE_TEST({openChest,aggChest,buyTal,respecTal,TAL,TL,transcend,wkEnsure,wkCheck,spawnEvent,tapAt,hitGcr,collectWild,catchMeteor,tipOnce,get mets(){return mets;},get gcr(){return gcr;},get wild(){return wild;},get tcN(){return tcN;},get chunks(){return chunks;},quickBoost,ACHS,achCheck,dcEnsure,dcCheck,DCD,RELICS,RM,pickRelic,relChoices,cdxList,cdxScan,bossOf,SKINS,skinHue,openJournal,genBoard,get blocks(){return blocks;},get cdxN(){return cdxN;},renderRel,CH:CHS,DEALS,buyChest,buyDeal,claimFree,freeReady,giveChest,rollChest,openChest,todaysDeals,firePow,powAction,POWS,pcd,openSettings,closeSettings,P,get S(){return S;},set S(v){S=v;},save,load,sanitize,exportSave,decodeSave,importCode,resetGame,step,frame,buildList,buildTabs,setTab:t=>{tab=t;buildList();},refreshUI,fireNova,ascend,claimAll,dailyClaim,offlineGain,setQMode,get qLevel(){return qLevel;},fmt});
+if(window.__GEODE_TEST)window.__GEODE_TEST({firePow,get comets(){return comets;},openChest,aggChest,buyTal,respecTal,TAL,TL,transcend,wkEnsure,wkCheck,spawnEvent,tapAt,hitGcr,collectWild,catchMeteor,tipOnce,get mets(){return mets;},get gcr(){return gcr;},get wild(){return wild;},get tcN(){return tcN;},get chunks(){return chunks;},quickBoost,ACHS,achCheck,dcEnsure,dcCheck,DCD,RELICS,RM,pickRelic,relChoices,cdxList,cdxScan,bossOf,SKINS,skinHue,openJournal,genBoard,get blocks(){return blocks;},get cdxN(){return cdxN;},renderRel,CH:CHS,DEALS,buyChest,buyDeal,claimFree,freeReady,giveChest,rollChest,openChest,todaysDeals,firePow,powAction,POWS,pcd,openSettings,closeSettings,P,get S(){return S;},set S(v){S=v;},save,load,sanitize,exportSave,decodeSave,importCode,resetGame,step,frame,buildList,buildTabs,setTab:t=>{tab=t;buildList();},refreshUI,fireNova,ascend,claimAll,dailyClaim,offlineGain,setQMode,get qLevel(){return qLevel;},fmt});
 ready=true;requestAnimationFrame(frame);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){save();notifSchedule();}else{wakeSet();notifCancel();}});
 addEventListener('pagehide',save);
