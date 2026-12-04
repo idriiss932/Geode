@@ -674,7 +674,7 @@ function load(){
   try{const raw=localStorage.getItem(SAVEK);if(raw)r=parseSave(raw);if(!r){const bk=localStorage.getItem(BAKK);if(bk)r=parseSave(bk);}}catch(e){}
   if(!r)return false;S=r;return true;
 }
-const GAME_VER='2.5.5';
+const GAME_VER='2.5.6';
 async function forceUpdate(){
   save();
   try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();}if(window.caches){for(const k of await caches.keys())await caches.delete(k);}}catch(e){}
@@ -1527,7 +1527,7 @@ function quickBoost(k){const d=BOOSTDEF[k];
 {const bx=$('boosts');
   if(bx&&bx.appendChild){for(const k in BOOSTDEF){const d=BOOSTDEF[k],el=document.createElement('button');el.className='qp';el.setAttribute('aria-label',d.n);el.style.setProperty('--c',BCOL[k]);
     el.addEventListener('click',()=>{initAudio();quickBoost(k);});bx.appendChild(el);qBtn[k]={el};}
-    const bc=document.createElement('div');bc.className='bch';bc.id='bch';($('stage')||bx).appendChild(bc);}}
+    }}
 const powBtn={};{const st=$('stage'),pos={bolt:'left:12px;bottom:14px',magnet:'left:12px;bottom:78px',midas:'right:14px;bottom:100px'};
   if(st&&st.appendChild)for(const k in POWS){const d=POWS[k],el=document.createElement('button');el.className='pwb';el.setAttribute('aria-label',d.n);el.style.cssText=pos[k]+';--c:'+d.c;el.innerHTML='<i>'+d.ic+'</i><b></b>';
     el.addEventListener('click',()=>{initAudio();if(!firePow(k)){sDeny();toast(pcd[k]>0?d.n+' en recharge : '+Math.ceil(pcd[k])+' s':d.n+' indisponible');}});st.appendChild(el);powBtn[k]={el,tx:el.querySelector('b')};}}
@@ -1554,9 +1554,6 @@ function refreshHud(dt){
   let alive=0;for(const b of blocks)if(!b.dead)alive++;const tot=blocks.length;
   hudSet('dl',(S.depth%10===0?'Cristal géant · ':'')+'Profondeur '+S.depth+' · '+BIOMES[bgTo].n);hudSet('bl',alive+' / '+tot);
   hudStyle('barf','width',(tot?(100*(1-alive/tot)).toFixed(1):0)+'%');
-  let h='';
-  if(magnetT>0)h+=`<span class="bchip">Aimant ${fmtT(magnetT)}</span>`;if(midasT>0)h+=`<span class="bchip">Midas ×3 ${fmtT(midasT)}</span>`;
-  const bx=$('bch');if(bx&&bx._h!==h){bx.innerHTML=h;bx._h=h;}
 }
 
 /* --- rendu --- */
