@@ -417,6 +417,11 @@ html.light #list .cd.cm:has(.g:not(.off)){border-color:rgba(16,184,150,.25)}
 #aur i{display:none}
 @keyframes aurp{from{opacity:.65}to{opacity:1}}
 html.light #aur{display:none}
+/* correctifs v4.0.1 : mode clair */
+html.light .bgv{opacity:.14!important}
+html.light #tuto.out,#tuto.out{opacity:0!important;visibility:hidden;pointer-events:none!important;transition:opacity .4s,transform .4s,visibility 0s .4s}
+#tuto #tt-skip{width:40px!important;height:40px!important;right:2px!important;top:2px!important;z-index:5}
+#tuto #tt-skip::before{font-size:15px!important}
 /* HUD */
 #hud{padding-left:18px;padding-right:18px}
 #coins{font-weight:700;font-size:40px;letter-spacing:-.035em;background:linear-gradient(180deg,#fff7d6 0%,var(--gold1) 30%,var(--gold2) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 14px rgba(255,170,60,.35))}
@@ -875,7 +880,7 @@ function load(){
   try{const raw=localStorage.getItem(SAVEK);if(raw)r=parseSave(raw);if(!r){const bk=localStorage.getItem(BAKK);if(bk)r=parseSave(bk);}}catch(e){}
   if(!r)return false;S=r;return true;
 }
-const GAME_VER='4.0.0';
+const GAME_VER='4.0.1';
 async function forceUpdate(){
   save();
   try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();}if(window.caches){for(const k of await caches.keys())await caches.delete(k);}}catch(e){}
