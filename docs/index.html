@@ -366,11 +366,17 @@ html,body{background:#05060a}
 #list .cd .nm{font-size:16px;font-weight:650}
 #list .cd .st,#list .cd .ds{font-size:13px;opacity:.72;line-height:1.35}
 #list .xm{min-width:44px;font-size:13px;opacity:.9}
-#toast{top:auto;bottom:calc(46% + 78px);transform:translate(-50%,10px);max-width:88%;font-size:13px;border-radius:999px;padding:9px 18px}
+#toast{top:auto;bottom:calc(var(--phx,46%) + 78px);transform:translate(-50%,10px);max-width:88%;font-size:13px;border-radius:999px;padding:9px 18px}
 #toast.on{transform:translate(-50%,0)}
 #list>.sect:first-child,#list>.seg+.sect{margin-top:4px}
 #list .xm{min-width:38px;width:38px;padding:0;font-size:12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#cfd6e6}
 
+
+#grip{order:0;flex:0 0 auto;height:22px;display:grid;place-items:center;touch-action:none;cursor:ns-resize;margin-bottom:-8px;position:relative;z-index:2}
+#grip i{width:42px;height:5px;border-radius:5px;background:rgba(255,255,255,.22);transition:background .15s,width .15s}
+#grip.on i{background:var(--teal);width:56px}
+html.light #grip i{background:rgba(22,32,64,.2)}
+#list{padding-top:8px}
 /* ===== thème clair ===== */
 html.light{--ink:#141826;--dim:#5e667b;--line:rgba(22,32,64,.12);--card:#fff}
 html.light,html.light body{background:radial-gradient(120% 60% at 50% 0%,#f7f9fd,#e6ecf5 60%,#dbe3ee)}
@@ -435,7 +441,7 @@ html.light #list .cd:has(.tree),html.light #list .tree{background:#151a2b;border
     <button id="nova" aria-label="Nova"><svg class="nv-ring" viewBox="0 0 80 80"><defs><linearGradient id="nvg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6ff80"/><stop offset="1" stop-color="#4af0c0"/></linearGradient></defs><circle class="nv-tr" cx="40" cy="40" r="35"/><circle class="nv-pg" id="nv-pg" cx="40" cy="40" r="35"/></svg><div class="nv-core"><svg class="nv-ic" viewBox="0 0 24 24"><path d="M12 1.5l2 7.5 7.5 3-7.5 3-2 7.5-2-7.5L2.5 12l7.5-3z" fill="url(#nvg)"/></svg><b id="nova-t"></b></div><span class="nv-lb">NOVA</span></button>
     <div id="tuto" class="out"><div class="tt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#04211c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a2 2 0 0 1 4 0V11"/><path d="M13 10.5a2 2 0 0 1 4 0V13"/><path d="M9 12.5 7.6 11.1a1.8 1.8 0 0 0-2.6 2.4L8 18c1 1.7 2.6 3 5 3h2.5a4.5 4.5 0 0 0 4.5-4.5V13"/></svg></div><div class="tt-tx"><b id="tt-t">Touche pour frapper</b><span id="tt-s">Tape sur les cristaux : un coup de pouce en plus des comètes.</span><div class="pips" id="tt-p"><i></i><i></i></div><a id="tt-skip">Passer le tuto</a></div></div>
   </div>
-  <div id="panel"><div id="tabs"></div><div id="list"></div></div>
+  <div id="panel"><div id="grip" aria-label="Redimensionner"><i></i></div><div id="tabs"></div><div id="list"></div></div>
 </div>
 <div id="toast"></div>
 <script>
@@ -557,7 +563,8 @@ function applyTheme(){const th=THEMES[P.theme]||THEMES.def,st=document.documentE
   if(!P.theme||P.theme==='def'){for(const v of ['--teal','--g1','--g2','--p1','--p2'])st.removeProperty(v);}
   else{st.setProperty('--teal',th.acc);st.setProperty('--g1',th.g1);st.setProperty('--g2',th.g2);st.setProperty('--p1',th.p1);st.setProperty('--p2',th.p2);}
   ARSkey='';}
-function applyMode(){const L=P.mode==='light',de=document.documentElement;if(de&&de.classList)de.classList.toggle('light',L);
+let applyPh=()=>{};
+function applyMode(){applyPh();const L=P.mode==='light',de=document.documentElement;if(de&&de.classList)de.classList.toggle('light',L);
   try{const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',L?'#eef2f8':'#05060a');}catch(e){}
   const b=document.getElementById('thm');if(b)b.textContent=L?'🌙':'☀️';}
 const SKINS={def:{n:_T('Classique'),cost:0},ice:{n:_T('Givre'),h:[190,205],cost:15},fire:{n:_T('Braise'),h:[8,42],cost:15},toxic:{n:_T('Toxique'),h:[85,135],cost:15},royal:{n:_T('Royale'),h:[270,408],cost:30},rainbow:{n:_T('Arc-en-ciel'),h:'rb',cost:0,ach:'a1'}};
@@ -769,7 +776,7 @@ function load(){
   try{const raw=localStorage.getItem(SAVEK);if(raw)r=parseSave(raw);if(!r){const bk=localStorage.getItem(BAKK);if(bk)r=parseSave(bk);}}catch(e){}
   if(!r)return false;S=r;return true;
 }
-const GAME_VER='3.0.0';
+const GAME_VER='3.0.1';
 async function forceUpdate(){
   save();
   try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();}if(window.caches){for(const k of await caches.keys())await caches.delete(k);}}catch(e){}
@@ -823,7 +830,7 @@ function syncComets(){
 }
 
 /* ---------- audio : tic de cristal, éclats, souffles ---------- */
-const P={lang:'',amb:true,full:true,notif:false,vid:true,vol:90,hap:true,shake:true,flash:true,floats:true,fps:false,bat:false,num:'abbr',wake:false,bm:0,theme:'def',am:true,mode:'dark'};
+const P={lang:'',amb:true,full:true,notif:false,vid:true,vol:90,hap:true,shake:true,flash:true,floats:true,fps:false,bat:false,num:'abbr',wake:false,bm:0,theme:'def',am:true,mode:'dark',ph:0};
 const gainV=()=>0.9*P.vol/100;
 let ambO=[],ambG=null,ambZ=-1;const AMB_ROOT=[55,58.27,49,61.74,65.41,51.91];
 let AC=null,master,wet,noiseBuf,muted=false,lastHit=0,hitBudget=0,hitWin=0;
@@ -1928,6 +1935,16 @@ $('nova').addEventListener('click',()=>{initAudio();if(!fireNova()){sDeny();toas
 $('reset').addEventListener('click',()=>{initAudio();openSettings();});
 $('thm').addEventListener('click',()=>{initAudio();P.mode=P.mode==='light'?'dark':'light';savePrefs();applyMode();sBuy();toast(P.mode==='light'?_T('☀️ Thème clair'):_T('🌙 Thème sombre'));});
 applyMode();
+{const pn=$('panel'),gr=$('grip');let sy=0,sh=0,drag=false,lastTap=0;
+ const lim=h=>Math.max(150,Math.min(innerHeight*.72,h));
+ const setH=h=>{h=lim(h);pn.style.height=h+'px';pn.style.maxHeight='none';pn.style.minHeight='0';document.documentElement.style.setProperty('--phx',h+'px');return h;};
+ const reset=()=>{pn.style.height='';pn.style.maxHeight='';pn.style.minHeight='';document.documentElement.style.removeProperty('--phx');P.ph=0;savePrefs();};
+ applyPh=()=>{if(P.ph>0)setH(P.ph*innerHeight);};applyPh();
+ addEventListener('resize',()=>{if(P.ph>0)setH(P.ph*innerHeight);});
+ gr.addEventListener('pointerdown',e=>{const n=performance.now();if(n-lastTap<320){reset();lastTap=0;return;}lastTap=n;drag=true;sy=e.clientY;sh=pn.getBoundingClientRect().height;gr.classList.add('on');try{gr.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();});
+ gr.addEventListener('pointermove',e=>{if(!drag)return;setH(sh-(e.clientY-sy));});
+ const end=()=>{if(!drag)return;drag=false;gr.classList.remove('on');const h=pn.getBoundingClientRect().height;if(Math.abs(h-sh)>3){P.ph=h/innerHeight;savePrefs();}};
+ gr.addEventListener('pointerup',end);gr.addEventListener('pointercancel',end);}
 {const mb=$('menub'),mp=$('menup');const close=()=>mp.classList.remove('on');mb.addEventListener('click',e=>{e.stopPropagation();mp.classList.toggle('on');});mp.addEventListener('click',()=>setTimeout(close,120));document.addEventListener('click',e=>{if(!mp.contains(e.target))close();});}
 $('jrn').addEventListener('click',()=>{initAudio();sBuy();openJournal();});
 
