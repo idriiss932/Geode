@@ -776,7 +776,7 @@ function load(){
   try{const raw=localStorage.getItem(SAVEK);if(raw)r=parseSave(raw);if(!r){const bk=localStorage.getItem(BAKK);if(bk)r=parseSave(bk);}}catch(e){}
   if(!r)return false;S=r;return true;
 }
-const GAME_VER='3.0.1';
+const GAME_VER='3.0.2';
 async function forceUpdate(){
   save();
   try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();}if(window.caches){for(const k of await caches.keys())await caches.delete(k);}}catch(e){}
@@ -1201,10 +1201,10 @@ function resize(){
   cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);SC.width=cv.width;SC.height=cv.height;
   for(const p of PY){p.c.width=Math.max(4,Math.ceil(cv.width/p.d/1.5));p.c.height=Math.max(4,Math.ceil(cv.height/p.d/1.5));smooth(p.x);}smooth(sg);smooth(dg);
   AR=Math.max(60,Math.min(CW,CH)/2-10);CX=CW/2;CY=CH/2;
-  bgW=Math.round(innerWidth*.75);bgHh=Math.round(innerHeight*.75);bgc.width=bgW;bgc.height=bgHh;
-  bgNeb=[];initStars();
+  {const w=Math.round(innerWidth*.75),h=Math.round(innerHeight*.75);if(w!==bgW||h!==bgHh){bgW=w;bgHh=h;bgc.width=bgW;bgc.height=bgHh;bgNeb=[];initStars();}}
 }
-addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(()=>resize()).observe($('stage'));
+let needRz=false,panelDrag=false,arsT=0;
+addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(()=>{needRz=true;}).observe($('stage'));
 
 
 /* --- fond spatial évolutif --- */
@@ -1703,7 +1703,7 @@ function drawBlock(b){
 let ARS=null,ARSkey='';
 function arenaStatic(){
   const key=cv.width+'x'+cv.height+'|'+Math.round(bgH/3);
-  if(ARS&&ARSkey===key)return ARS;
+  if(ARS&&(ARSkey===key||(panelDrag&&performance.now()-arsT<110)))return ARS;arsT=performance.now();
   if(!ARS)ARS=document.createElement('canvas');
   ARS.width=cv.width;ARS.height=cv.height;
   const g=ARS.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,ARS.width,ARS.height);g.setTransform(DPR*AR,0,0,DPR*AR,CX*DPR,CY*DPR);
@@ -1941,9 +1941,9 @@ applyMode();
  const reset=()=>{pn.style.height='';pn.style.maxHeight='';pn.style.minHeight='';document.documentElement.style.removeProperty('--phx');P.ph=0;savePrefs();};
  applyPh=()=>{if(P.ph>0)setH(P.ph*innerHeight);};applyPh();
  addEventListener('resize',()=>{if(P.ph>0)setH(P.ph*innerHeight);});
- gr.addEventListener('pointerdown',e=>{const n=performance.now();if(n-lastTap<320){reset();lastTap=0;return;}lastTap=n;drag=true;sy=e.clientY;sh=pn.getBoundingClientRect().height;gr.classList.add('on');try{gr.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();});
+ gr.addEventListener('pointerdown',e=>{const n=performance.now();if(n-lastTap<320){reset();lastTap=0;return;}lastTap=n;drag=true;panelDrag=true;sy=e.clientY;sh=pn.getBoundingClientRect().height;gr.classList.add('on');try{gr.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();});
  gr.addEventListener('pointermove',e=>{if(!drag)return;setH(sh-(e.clientY-sy));});
- const end=()=>{if(!drag)return;drag=false;gr.classList.remove('on');const h=pn.getBoundingClientRect().height;if(Math.abs(h-sh)>3){P.ph=h/innerHeight;savePrefs();}};
+ const end=()=>{if(!drag)return;drag=false;panelDrag=false;ARSkey='';needRz=true;gr.classList.remove('on');const h=pn.getBoundingClientRect().height;if(Math.abs(h-sh)>3){P.ph=h/innerHeight;savePrefs();}};
  gr.addEventListener('pointerup',end);gr.addEventListener('pointercancel',end);}
 {const mb=$('menub'),mp=$('menup');const close=()=>mp.classList.remove('on');mb.addEventListener('click',e=>{e.stopPropagation();mp.classList.toggle('on');});mp.addEventListener('click',()=>setTimeout(close,120));document.addEventListener('click',e=>{if(!mp.contains(e.target))close();});}
 $('jrn').addEventListener('click',()=>{initAudio();sBuy();openJournal();});
@@ -1983,7 +1983,7 @@ function frame(now){
   if(qSet==='auto'&&dt<.5){if(++qFrames>90){emaDt+=(dt-emaDt)*.06;if(emaDt>.036){if(++qSlow>100&&qLevel>0){setQ(qLevel-1);qSlow=0;emaDt=.016;qFrames=60;}}else qSlow=Math.max(0,qSlow-2);}}
   if(dt>4){const gn=offlineGain(dt);S.coins+=gn;S.total+=gn;if(gn>1)showAway(dt,gn);dt=.033;}
   dt=Math.min(dt,P.bat?.12:.05);
-  ts=Math.min(1,ts+dt*1.4);{const ns=Math.max(1,Math.ceil(dt/.05));for(let i=0;i<ns;i++)step(dt/ns*ts);}render(dt);refreshHud(dt);
+  ts=Math.min(1,ts+dt*1.4);{const ns=Math.max(1,Math.ceil(dt/.05));for(let i=0;i<ns;i++)step(dt/ns*ts);}if(needRz){needRz=false;resize();}render(dt);refreshHud(dt);
   uiT+=dt;if(uiT>.2){uiT=0;refreshUI();tutUpdate();}
   featT+=dt;if(featT>1){featT=0;achCheck();dcCheck();wkCheck();cdxScan();ambSync();{const h=new Date().getHours();if(h>=2&&h<5&&!S.stats.night)S.stats.night=1;}
     if(S.tp>0)tipOnce('tal1',_T('Nouveau : des points de talent à dépenser dans l’onglet Talents.'));
