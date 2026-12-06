@@ -680,7 +680,7 @@ function load(){
   try{const raw=localStorage.getItem(SAVEK);if(raw)r=parseSave(raw);if(!r){const bk=localStorage.getItem(BAKK);if(bk)r=parseSave(bk);}}catch(e){}
   if(!r)return false;S=r;return true;
 }
-const GAME_VER='2.7.0';
+const GAME_VER='2.8.0';
 async function forceUpdate(){
   save();
   try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();}if(window.caches){for(const k of await caches.keys())await caches.delete(k);}}catch(e){}
@@ -858,11 +858,11 @@ function nextDepth(){
   genBoard();if(!SIM){sDepth();novaSeen();powSeen();flashA=Math.max(flashA,.45);zoom=Math.max(zoom,.035);rips.push({x:0,y:0,r:.1,mr:1.15,l:.9,ml:.9,h:TC[0]});rips.push({x:0,y:0,r:.05,mr:1,l:.7,ml:.7,h:50});}
 }
 function hitBlock(b,c){
-  const dmg=dmgOf(c.t);damageBlock(b,dmg,true);if(magnetT>0)c.mh=.28;
+  const dmg=dmgOf(c.t)+(c.cy>0?c.carry:0);c.carry=0;c.cy=0;damageBlock(b,dmg,true);if(magnetT>0)c.mh=.28;
   if(!SIM)sHit(c.t,c.x);
 }
 function moveComet(c,dt){
-  if(c.mh>0)c.mh-=dt;
+  if(c.mh>0)c.mh-=dt;if(c.cy>0)c.cy-=dt;
   if(magnetT>0&&!(c.mh>0)){let bd=1e9,tb=null;for(const b of blocks){if(b.dead)continue;const dx=b.x-c.x,dy=b.y-c.y,q=dx*dx+dy*dy;if(q<bd){bd=q;tb=b;}}
     if(tb){const d=Math.sqrt(bd)||1e-6,near=d-tb.rc<.5,k=near?1:Math.min(1,dt*5);c.vx+=((tb.x-c.x)/d-c.vx)*k;c.vy+=((tb.y-c.y)/d-c.vy)*k;const m=Math.hypot(c.vx,c.vy)||1;c.vx/=m;c.vy/=m;}}
   const sp=cometSpeed(),cr=cometR(c.t),n=Math.max(1,Math.ceil(sp*dt/(cr*.7))),h=dt/n;
@@ -872,11 +872,12 @@ function moveComet(c,dt){
     if(d+cr>1){const nx=c.x/d,ny=c.y/d,dot=c.vx*nx+c.vy*ny;
       if(dot>0){c.vx-=2*dot*nx;c.vy-=2*dot*ny;const j=(rnd()-.5)*.1,cs=Math.cos(j),sn=Math.sin(j),vx=c.vx*cs-c.vy*sn,vy=c.vx*sn+c.vy*cs;c.vx=vx;c.vy=vy;wallGlow=Math.min(1,wallGlow+.08);if(!SIM&&rnd()<.5)addParticles(nx,ny,TC[c.t],2,.3,.01);}
       c.x=nx*(1-cr);c.y=ny*(1-cr);}
-    for(const b of blocks){if(b.dead)continue;
+    for(const b of blocks){if(b.dead||b.hp<=0)continue;
       const dx=c.x-b.x,dy=c.y-b.y,rr=cr+b.rc;
       if(dx*dx+dy*dy<rr*rr){const dd=Math.sqrt(dx*dx+dy*dy)||1e-6,nx=dx/dd,ny=dy/dd,dot=c.vx*nx+c.vy*ny;
-        if(dot<0){c.vx-=2*dot*nx;c.vy-=2*dot*ny;}
-        c.x=b.x+nx*rr;c.y=b.y+ny*rr;hitBlock(b,c);}}
+        hitBlock(b,c);
+        if(b.hp<=0){c.carry=-b.hp*.85;c.cy=.8;if(!SIM&&c.carry>0){addParticles(b.x,b.y,TC[c.t],5,.55,.014);if(c.carry>b.max*.5)rips.push({x:b.x,y:b.y,r:b.s*.4,mr:b.s*1.3,l:.25,ml:.25,h:TC[c.t]});}}   /* transperce : l'excédent de dégâts continue vers le cristal suivant */
+        else{if(dot<0){c.vx-=2*dot*nx;c.vy-=2*dot*ny;}c.x=b.x+nx*rr;c.y=b.y+ny*rr;}}}
   }
   const m=Math.hypot(c.vx,c.vy)||1;c.vx/=m;c.vy/=m;
   if(!SIM){c.trail.push(c.x,c.y);if(c.trail.length>(qLevel>0?30:16))c.trail.splice(0,2);}
