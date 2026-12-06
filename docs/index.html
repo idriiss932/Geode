@@ -418,7 +418,10 @@ html.light #list .cd.cm:has(.g:not(.off)){border-color:rgba(16,184,150,.25)}
 @keyframes aurp{from{opacity:.65}to{opacity:1}}
 html.light #aur{display:none}
 /* correctifs v4.0.1 : mode clair */
-html.light .bgv{opacity:.14!important}
+/* mode clair : vidéo conservée, le HUD du haut passe sur des cartes de verre claires */
+html.light #hud>div:first-child{padding:8px 16px 8px 12px;border-radius:20px;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.7);box-shadow:0 8px 24px rgba(10,14,40,.25)}
+html.light #prog{margin:8px 18px 0;padding:8px 12px 9px;border-radius:16px;background:rgba(255,255,255,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 6px 20px rgba(10,14,40,.2)}
+html.light #cps,html.light #depthrow{color:#3d4560}
 html.light #tuto.out,#tuto.out{opacity:0!important;visibility:hidden;pointer-events:none!important;transition:opacity .4s,transform .4s,visibility 0s .4s}
 #tuto #tt-skip{width:40px!important;height:40px!important;right:2px!important;top:2px!important;z-index:5}
 #tuto #tt-skip::before{font-size:15px!important}
@@ -880,7 +883,7 @@ function load(){
   try{const raw=localStorage.getItem(SAVEK);if(raw)r=parseSave(raw);if(!r){const bk=localStorage.getItem(BAKK);if(bk)r=parseSave(bk);}}catch(e){}
   if(!r)return false;S=r;return true;
 }
-const GAME_VER='4.0.1';
+const GAME_VER='4.0.2';
 async function forceUpdate(){
   save();
   try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();}if(window.caches){for(const k of await caches.keys())await caches.delete(k);}}catch(e){}
