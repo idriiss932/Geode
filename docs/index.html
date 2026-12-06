@@ -883,7 +883,7 @@ function load(){
   try{const raw=localStorage.getItem(SAVEK);if(raw)r=parseSave(raw);if(!r){const bk=localStorage.getItem(BAKK);if(bk)r=parseSave(bk);}}catch(e){}
   if(!r)return false;S=r;return true;
 }
-const GAME_VER='5.0.0';
+const GAME_VER='5.0.1';
 async function forceUpdate(){
   save();
   try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();}if(window.caches){for(const k of await caches.keys())await caches.delete(k);}}catch(e){}
@@ -914,6 +914,12 @@ let bossT=0;const BOSS_TIME=60;
 let blocks=[],comets=[],parts=[],floats=[],rips=[],kills=[],killQ=[];
 let T=0,wallGlow=0,shake=0,bannerT=0,bannerM=2.2,streak=0,streakT=0,coinAcc=0,cpsT=0,bgH=190;
 let coinsFx=[],orbsFx=[],cf=0,lastGems=0,autoT=0,gold=null,goldT=45+Math.random()*45,bulk=false,lastTap=-9,critT=0,dispCoins=0,zoom=0,ts=1,flashA=0,coinPop=0,comboP=0,vibT=0,tcN=0,tcT=-9,evT=45+Math.random()*30,mets=[],metQ=0,metTm=0,metHit=0,metTot=0,metAct=false,gcr=null,wild=null,chunks=[],zp=[],lastIn=0,ready=false;
+const CRYPAL=[190,212,236,262,288,315,338,160,135,105,70];
+let cLast=-1;
+function crystalHue(d){const z=CRY[Math.floor((d-1)/10)%6];let h;
+  if(rnd()<.3)h=z[Math.floor(rnd()*3)]+rnd()*16-8;
+  else{let k;do{k=Math.floor(rnd()*CRYPAL.length);}while(k===cLast);cLast=k;h=CRYPAL[k]+rnd()*20-10;}
+  return (h+360)%360;}
 function genBoard(){
   const d=S.depth;blocks=[];const bh=baseHp(d);bossT=d%10===0?BOSS_TIME:0;
   if(d%10===0){
@@ -922,7 +928,7 @@ function genBoard(){
   }else{
     const cells=HEX.slice().sort((a,b)=>(b.d+rnd()*.05)-(a.d+rnd()*.05)),n=Math.min(cells.length,6+2*d);
     for(let i=0;i<n;i++){const c=cells[i],hp=Math.max(1,Math.round(bh*(.8+.4*rnd())));
-      blocks.push({x:c.x,y:c.y,s:c.s,rc:c.s*.866,hp,max:hp,boss:false,hue:(CRY[Math.floor((d-1)/10)%6][Math.floor(rnd()*3)]+rnd()*14-7+360)%360,sc:0,delay:i*.025,flash:0,dead:false,seed:rnd(),cr:crackSet()});}
+      blocks.push({x:c.x,y:c.y,s:c.s,rc:c.s*.866,hp,max:hp,boss:false,hue:crystalHue(d),sc:0,delay:i*.025,flash:0,dead:false,seed:rnd(),cr:crackSet()});}
   }
   bannerT=bannerM=(d%10===0?3.6:2.2);
   if(d%10===0&&!SIM){shake=Math.max(shake,9);sBoom();tipOnce('boss1',_T('Cristal géant ! Il résiste mieux : améliore tes comètes et tes dégâts.'));}
