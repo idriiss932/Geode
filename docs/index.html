@@ -1039,7 +1039,7 @@ function load(){
   try{const raw=localStorage.getItem(SAVEK);if(raw)r=parseSave(raw);if(!r){const bk=localStorage.getItem(BAKK);if(bk)r=parseSave(bk);}}catch(e){}
   if(!r)return false;S=r;return true;
 }
-const GAME_VER='7.4.1';
+const GAME_VER='7.4.2';
 async function forceUpdate(){
   save();
   try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();}if(window.caches){for(const k of await caches.keys())await caches.delete(k);}}catch(e){}
@@ -1052,7 +1052,8 @@ function decodeSave(code){try{code=String(code||'').trim();if(!code.startsWith('
 let magnetT=0,midasT=0,boltFx=[];const pcd={bolt:0,magnet:0,midas:0};
 const bcps=()=>Math.max(S.cps,0)/((S.boost.gain>0?2:1)*(midasT>0?3:1));
 const STAR_K=.05;
-const gm=()=>(1+.15*S.up.gain)*(1+STAR_K*S.stars)*(S.boost.gain>0?2:1)*(midasT>0?3:1)*RM('gain')*(1+.01*cdxN)*(1+.08*TL('eco'))*(1+.3*S.tr);
+const earlyK=()=>Math.min(1,.14+.86*Math.max(0,S.maxDepth-1)/60);
+const gm=()=>earlyK()*(1+.15*S.up.gain)*(1+STAR_K*S.stars)*(S.boost.gain>0?2:1)*(midasT>0?3:1)*RM('gain')*(1+.01*cdxN)*(1+.08*TL('eco'))*(1+.3*S.tr);
 const dmgOf=t=>D(t)*Math.pow(1.25,S.lvl[t])*(1+.2*S.up.dmg)*(1+STAR_K*S.stars)*(S.boost.dmg>0?3:1)*RM('dmg')*(1+.08*TL('pw'))*(1+.3*S.tr);
 const cometSpeed=()=>1.3*spdMul(S.up.speed)*(S.boost.speed>0?1.6:1)*RM('spd');
 const capN=()=>10+5*S.up.cap;
@@ -1061,7 +1062,7 @@ const buyCost=()=>8*Math.pow(1.14,S.bought0)*(1-.03*TL('neg'))*RM('cheap');
 const upCost=k=>UPDEF[k].base*Math.pow(UPDEF[k].g,S.up[k]);
 const maxTier=()=>{let m=0;for(let t=0;t<TIERS;t++)if(S.cnt[t]>0||S.lvl[t]>0)m=t;return m;};
 const ASC_MIN=20,starsFor=d=>d>=ASC_MIN?Math.floor(Math.pow(d-16,1.2)/1.3*RM('asc')):0;
-const baseHp=d=>d<=12?2*Math.pow(1.75,d-1):2*Math.pow(1.75,11)*Math.pow(1.5,Math.min(d,40)-12)*(d>40?Math.pow(1.36,d-40):1);
+const baseHp=d=>d<=12?2*Math.pow(1.85,d-1):2*Math.pow(1.85,11)*Math.pow(1.58,Math.min(d,40)-12)*(d>40?Math.pow(1.36,d-40):1);
 const decayAt=d=>d<=12?Math.pow(.77,d-1):Math.pow(.77,11)*Math.pow(.965,d-12);
 
 /* ---------- plateau ---------- */
