@@ -931,7 +931,7 @@ function load(){
   try{const raw=localStorage.getItem(SAVEK);if(raw)r=parseSave(raw);if(!r){const bk=localStorage.getItem(BAKK);if(bk)r=parseSave(bk);}}catch(e){}
   if(!r)return false;S=r;return true;
 }
-const GAME_VER='6.2.1';
+const GAME_VER='6.3.0';
 async function forceUpdate(){
   save();
   try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();}if(window.caches){for(const k of await caches.keys())await caches.delete(k);}}catch(e){}
@@ -1100,8 +1100,8 @@ function killBlock(b){
     if(streak===10||streak===25||streak===50||streak===100){floatText(0,-.55,_T('COMBO ×')+streak,'#ffe6a0',24,1.6);sLevel();}
     if(P.hap&&T-vibT>.08){vibT=T;buzz(b.boss?'boss':'l');}
   }
-  if(b.boss){const g=Math.max(1,Math.round((3+Math.floor(S.depth/10))*(1+.1*TL('gem'))*RM('gem')));S.gems+=g;if(!SIM){floatText(0,-.25,'+'+g+_T(' gemmes'),'#d6c8ff',18,1.8);sGem();}}
-  else if(rnd()<.012*(1+.1*TL('gem'))*RM('gem')){S.gems+=1;if(!SIM){floatText(b.x,b.y-.1,_T('+1 gemme'),'#d6c8ff',13,1.4);sGem();}}
+  if(b.boss){const g=Math.max(1,Math.round((2+Math.floor(S.depth/15))*(1+.1*TL('gem'))*RM('gem')));S.gems+=g;if(!SIM){floatText(0,-.25,'+'+g+_T(' gemmes'),'#d6c8ff',18,1.8);sGem();}}
+  else if(rnd()<.006*(1+.1*TL('gem'))*RM('gem')){S.gems+=1;if(!SIM){floatText(b.x,b.y-.1,_T('+1 gemme'),'#d6c8ff',13,1.4);sGem();}}
   if(S.up.split){const pw=b.max*splitP(S.up.split);for(const nb of blocks){if(nb.dead)continue;if(Math.hypot(nb.x-b.x,nb.y-b.y)<b.s*2.3+nb.s)damageBlock(nb,pw,false);}}
   if(blocks.every(x=>x.dead||x.queued)&&!clearing){clearing=true;}
 }
@@ -1218,7 +1218,7 @@ function spawnGold(){
 function collectGold(){
   const r=Math.random();let msg;
   if(r<.6){const c=Math.max(bcps()*30,buyCost()*3,60);S.coins+=c;S.total+=c;msg='+'+fmt(c)+_T(' pièces');}
-  else if(r<.85){const n=Math.random()<.3?2:1;S.gems+=n;msg='+'+n+_T(' gemme')+(n>1?'s':'');}
+  else if(r<.8){const n=1;S.gems+=n;msg='+'+n+_T(' gemme')+(n>1?'s':'');}
   else{const k=['gain','speed','dmg'][Math.floor(Math.random()*3)];S.boost[k]+=30;msg=BOOSTDEF[k].n+' offert (30 s)';}
   if(Math.random()<.06){giveChest('c',true);msg+=_T(' + un coffre');}
   S.stats.gold++;floatText(gold.x,gold.y,msg,'#ffe08a',18,1.8);addParticles(gold.x,gold.y,45,26,1,.03);rips.push({x:gold.x,y:gold.y,r:.05,mr:.5,l:.6,ml:.6,h:45});
@@ -1493,12 +1493,12 @@ function novaAction(first){
 function plan(next){const n=BMULT[bm],lim=n==='max'?100000:n;let sum=0,cnt=0;for(let k=0;k<lim;k++){const c=next(k);if(c==null)break;if(sum+c>S.coins){if(cnt===0)sum=c;break;}sum+=c;cnt++;}return{sum,cnt};}
 const MISDEF=[
  {goal:n=>Math.round(25*Math.pow(1.7,n)),txt:g=>_tt`Casse ${fmt(g)} cristaux`,val:()=>S.stats.kills,cum:true},
- {goal:n=>8+4*n,txt:g=>_tt`Enchaîne un combo ×${g}`,val:()=>S.stats.maxCombo,cum:false},
- {goal:n=>3+3*n,txt:g=>_tt`Fusionne ${g} fois des comètes`,val:()=>S.stats.merges,cum:true},
+ {goal:n=>Math.round(8*Math.pow(1.3,Math.min(n,60))),txt:g=>_tt`Enchaîne un combo ×${g}`,val:()=>S.stats.maxCombo,cum:false},
+ {goal:n=>Math.round(6*Math.pow(1.35,Math.min(n,60))),txt:g=>_tt`Fusionne ${g} fois des comètes`,val:()=>S.stats.merges,cum:true},
  {goal:n=>5+3*n,txt:g=>_tt`Atteins la profondeur ${g}`,val:()=>S.maxDepth,cum:false}
 ];
 const misGoal=i=>MISDEF[i].goal(S.mis[i].n),misProg=i=>{const d=MISDEF[i],v=d.val()-(d.cum?S.mis[i].base:0);return Math.max(0,Math.min(misGoal(i),v));};
-const misDone=i=>misProg(i)>=misGoal(i),misReward=i=>1+Math.floor(S.mis[i].n/3);
+const misDone=i=>misProg(i)>=misGoal(i),misReward=i=>1+(S.mis[i].n>=8?1:0)+(S.mis[i].n>=20?1:0);
 function misClaim(i){if(!misDone(i))return false;S.gems+=misReward(i);S.mis[i].n++;S.mis[i].base=MISDEF[i].cum?MISDEF[i].val():0;sGem();toast(_T('Mission accomplie ! +')+misReward(i)+' ◆ ');return true;}
 const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const dailyReady=()=>S.daily.last!==dstr(new Date());
