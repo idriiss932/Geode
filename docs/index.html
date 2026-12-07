@@ -1039,7 +1039,7 @@ function load(){
   try{const raw=localStorage.getItem(SAVEK);if(raw)r=parseSave(raw);if(!r){const bk=localStorage.getItem(BAKK);if(bk)r=parseSave(bk);}}catch(e){}
   if(!r)return false;S=r;return true;
 }
-const GAME_VER='7.5.0';
+const GAME_VER='7.5.1';
 async function forceUpdate(){
   save();
   try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();}if(window.caches){for(const k of await caches.keys())await caches.delete(k);}}catch(e){}
@@ -1392,7 +1392,7 @@ function drawZone(dt){if(qLevel<1)return;const z=bgTo%6;
   }
   g.restore();}
 function rbar(x,y,w,h){const r=h/2;g.beginPath();g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.arc(x+w-r,y+r,r,-1.5708,1.5708);g.lineTo(x+r,y+h);g.arc(x+r,y+r,r,1.5708,4.7124);g.closePath();}
-const NOVA_DEPTH=20,NOVA_GEMS=12,NOVA_MAX=10;
+const NOVA_DEPTH=30,NOVA_GEMS=12,NOVA_MAX=10;
 const novaDmgMul=l=>20*(1+.35*l),novaCdSec=l=>Math.max(8,24-1.6*l),novaCost=l=>25000*Math.pow(3,l);
 let novaCD=0,novaFx=null;
 function novaDamage(){let top=0;for(let t=0;t<TIERS;t++)if(S.cnt[t]>0)top=t;return dmgOf(top)*novaDmgMul(S.pow.nova.l);}
