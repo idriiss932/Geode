@@ -533,16 +533,16 @@ html.light .qp{color:#141826;background:rgba(255,255,255,.84);border-color:rgba(
 html.light .qp.act .qa{color:#141826!important}
 
 /* ===== v8 · DOCK DES POUVOIRS : sous l'arène, plus rien ne chevauche le cercle ===== */
-#pdock{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);height:64px;padding:0 18px;display:none;align-items:center;justify-content:center;gap:14px;z-index:4;border-radius:32px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 10px 28px -10px rgba(0,0,0,.6)}
+#pdock{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);height:46px;padding:0 12px;display:none;align-items:center;justify-content:center;gap:12px;z-index:4;border-radius:24px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 10px 28px -10px rgba(0,0,0,.6)}
 #stage.hd #pdock{display:flex}
-#stage.hd #c{height:calc(100% - 72px)}
+#stage.hd #c{height:calc(100% - 52px)}
 #pdock>*{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;flex:none}
-#pdock .pwb{width:52px;height:52px}
-#pdock .pwb::before{inset:3px}
-#pdock #nova{order:3;width:56px;height:56px}
-#pdock .nv-core{inset:6px}
-#pdock .nv-ic{width:22px;height:22px}
-#pdock .nv-core b{font-size:14px}
+#pdock .pwb{width:38px;height:38px}
+#pdock .pwb::before{inset:2px}#pdock .pwb svg{width:20px;height:20px}#pdock .pwb b{transform:scale(.8)}
+#pdock #nova{order:3;width:42px;height:42px}
+#pdock .nv-core{inset:4px}
+#pdock .nv-ic{width:16px;height:16px}
+#pdock .nv-core b{font-size:11px}.seg button{position:relative}.seg button.nd::after{content:'';position:absolute;top:6px;right:calc(50% - 38px);width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal)}
 #pdock .nv-lb{display:none}
 html.light #pdock{background:rgba(255,255,255,.7);border-color:rgba(22,32,64,.1)}
 .cd .row .g small,.act .g small{font-weight:500}
@@ -947,7 +947,7 @@ function load(){
   try{const raw=localStorage.getItem(SAVEK);if(raw)r=parseSave(raw);if(!r){const bk=localStorage.getItem(BAKK);if(bk)r=parseSave(bk);}}catch(e){}
   if(!r)return false;S=r;return true;
 }
-const GAME_VER='7.0.0';
+const GAME_VER='7.0.1';
 async function forceUpdate(){
   save();
   try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();}if(window.caches){for(const k of await caches.keys())await caches.delete(k);}}catch(e){}
@@ -1665,7 +1665,7 @@ function listAnim(){listEl.classList.remove('lin');void listEl.offsetWidth;listE
 function buildList(){
   listEl.innerHTML='';ui={};
   {const GR=[['pow','boosts'],['tal','vault']].find(g=>g.includes(tab));
-   if(GR){const sg=document.createElement('div');sg.className='seg';for(const k of GR){const nm=TABS.find(x=>x[0]===k)[1];const b=document.createElement('button');b.textContent=nm;if(k===tab)b.className='on';b.addEventListener('click',()=>{if(k===tab)return;initAudio();tab=k;buildTabs();buildList();listAnim();});sg.appendChild(b);}listEl.appendChild(sg);}}
+   if(GR){const sg=document.createElement('div');sg.className='seg';for(const k of GR){const nm=TABS.find(x=>x[0]===k)[1];const b=document.createElement('button');b.textContent=nm;b._k=k;if(k===tab)b.className='on';b.addEventListener('click',()=>{if(k===tab)return;initAudio();tab=k;buildTabs();buildList();listAnim();});sg.appendChild(b);}listEl.appendChild(sg);}}
   if(tab==='comets'){
     const top=maxTier();
     ui.cards=[];
@@ -1820,7 +1820,8 @@ function refreshUI(force){
   const dots=tabsEl.querySelectorAll('.dot');
   const pwOk=k=>{const p=S.pow[k],d=k==='nova'?{unl:NOVA_DEPTH,gems:NOVA_GEMS}:POWS[k];return !p.u&&S.maxDepth>=d.unl&&S.gems>=d.gems;};
   const av={comets:S.coins>=buyCost()||[...Array(TIERS).keys()].some(t=>S.cnt[t]>=3),ups:Object.keys(UPDEF).some(k=>S.up[k]<UPDEF[k].max&&S.coins>=upCost(k)),pow:['nova','bolt','magnet','midas'].some(pwOk),boosts:freeReady()||S.chests.c+S.chests.r+S.chests.e>0,tal:S.tp>0&&Object.keys(TAL).some(k=>talOpen(k)&&TL(k)<TAL[k].max&&S.tp>=talCost(k)),vault:starsFor(S.runBest)>0||S.relPend>0||S.asc>=20,mis:dailyReady()||[0,1,2,3].some(misDone)};
-  av.pow=av.pow||av.boosts;av.tal=av.tal||av.vault;const inG=k=>k===tab||(k==='pow'&&tab==='boosts')||(k==='tal'&&tab==='vault');dots.forEach((d,i)=>{d.style.display=av[TABS[i][0]]&&!inG(TABS[i][0])?'inline-block':'none';});
+  const sub={pow:av.pow,boosts:av.boosts,tal:av.tal,vault:av.vault};  av.pow=av.pow||av.boosts;av.tal=av.tal||av.vault;const inG=k=>k===tab||(k==='pow'&&tab==='boosts')||(k==='tal'&&tab==='vault');dots.forEach((d,i)=>{d.style.display=av[TABS[i][0]]&&!inG(TABS[i][0])?'inline-block':'none';});
+  listEl.querySelectorAll('.seg button').forEach(b=>{b.classList.toggle('nd',!!(sub[b._k]&&b._k!==tab));});
   {const lb=bmLabel();listEl.querySelectorAll('.xm').forEach(x=>{if(x._l!==lb){x.textContent=lb;x._l=lb;}});}
 }
 const hudEls={};
