@@ -1042,7 +1042,7 @@ function load(){
   try{const raw=localStorage.getItem(SAVEK);if(raw)r=parseSave(raw);if(!r){const bk=localStorage.getItem(BAKK);if(bk)r=parseSave(bk);}}catch(e){}
   if(!r)return false;S=r;return true;
 }
-const GAME_VER='7.6.0';
+const GAME_VER='7.7.0';
 async function forceUpdate(){
   save();
   try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();}if(window.caches){for(const k of await caches.keys())await caches.delete(k);}}catch(e){}
@@ -1396,17 +1396,17 @@ function drawZone(dt){if(qLevel<1)return;const z=bgTo%6;
   g.restore();}
 function rbar(x,y,w,h){const r=h/2;g.beginPath();g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.arc(x+w-r,y+r,r,-1.5708,1.5708);g.lineTo(x+r,y+h);g.arc(x+r,y+r,r,1.5708,4.7124);g.closePath();}
 const NOVA_DEPTH=30,NOVA_GEMS=12,NOVA_MAX=10;
-const novaDmgMul=l=>20*(1+.35*l),novaCdSec=l=>Math.max(8,24-1.6*l),novaCost=l=>25000*Math.pow(3,l);
+const novaDmgMul=l=>20*(1+.35*l),novaCdSec=l=>Math.max(8,24-1.6*l),novaCost=l=>1e8*Math.pow(3.2,l);
 let novaCD=0,novaFx=null;
 function novaDamage(){let top=0;for(let t=0;t<TIERS;t++)if(S.cnt[t]>0)top=t;return dmgOf(top)*novaDmgMul(S.pow.nova.l);}
 function fireNova(){const p=S.pow.nova;if(!p.u||novaCD>0||novaFx)return false;
   novaFx={r:0,hit:new Set(),dmg:novaDamage()};novaCD=novaCdSec(p.l)*RM('pcd')*(1-.04*TL('pcd'));shake=Math.max(shake,9);flashA=Math.max(flashA,.5);zoom=Math.max(zoom,.045);sNova();return true;}
 const POWS={
- bolt:{n:_T('Foudre'),ic:'⚡',c:'#6fd8ff',unl:25,gems:15,max:10,cost:l=>50000*Math.pow(3,l),cd:l=>Math.max(8,20-1.2*l),
+ bolt:{n:_T('Foudre'),ic:'⚡',c:'#6fd8ff',unl:25,gems:15,max:10,cost:l=>5e7*Math.pow(3.2,l),cd:l=>Math.max(8,20-1.2*l),
   d:l=>_tt`Frappe ${4+l} cristaux au hasard · dégâts ×${boltMul(l).toFixed(0)}`,info:_T('Des éclairs frappent plusieurs cristaux d’un coup.')},
- magnet:{n:_T('Aimant'),ic:'🧲',c:'#c58cff',unl:35,gems:18,max:10,cost:l=>200000*Math.pow(3,l),cd:l=>Math.max(22,45-2.5*l),
+ magnet:{n:_T('Aimant'),ic:'🧲',c:'#c58cff',unl:35,gems:18,max:10,cost:l=>5e8*Math.pow(3.2,l),cd:l=>Math.max(22,45-2.5*l),
   d:l=>_tt`Les comètes visent les cristaux pendant ${(8+.8*l).toFixed(0)} s · recharge ${Math.max(22,45-2.5*l).toFixed(0)} s`,info:_T('Tes comètes sont attirées par les cristaux restants.')},
- midas:{n:_T('Midas'),ic:'👑',c:'#ffc66b',unl:45,gems:22,max:10,cost:l=>600000*Math.pow(3,l),cd:l=>Math.max(35,70-4*l),
+ midas:{n:_T('Midas'),ic:'👑',c:'#ffc66b',unl:45,gems:22,max:10,cost:l=>4e9*Math.pow(3.2,l),cd:l=>Math.max(35,70-4*l),
   d:l=>_tt`Pièces ×3 pendant ${(10+1.5*l).toFixed(0)} s · recharge ${Math.max(35,70-4*l).toFixed(0)} s`,info:_T('Tout ce que tu gagnes est triplé un court instant.')}
 };
 const boltMul=l=>12*(1+.3*l),powDur=(k,l)=>k==='magnet'?8+.8*l:10+1.5*l;
