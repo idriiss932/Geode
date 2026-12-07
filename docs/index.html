@@ -1039,7 +1039,7 @@ function load(){
   try{const raw=localStorage.getItem(SAVEK);if(raw)r=parseSave(raw);if(!r){const bk=localStorage.getItem(BAKK);if(bk)r=parseSave(bk);}}catch(e){}
   if(!r)return false;S=r;return true;
 }
-const GAME_VER='7.2.0';
+const GAME_VER='7.3.0';
 async function forceUpdate(){
   save();
   try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();}if(window.caches){for(const k of await caches.keys())await caches.delete(k);}}catch(e){}
@@ -1537,17 +1537,18 @@ function drawFeature(x,i,a,w,h,t){
   x.restore();
 }
 /* --- fonds vidéo --- */
-const BGV=['bg/01_geode_profonde.mp4','bg/02_nebuleuse_violette.mp4','bg/03_ceinture_asteroides.mp4','bg/04_trou_noir.mp4','bg/05_galaxie_or.mp4','bg/06_supernova.mp4'];
+const BGV=['bg/01_geode_profonde.mp4','bg/02_nebuleuse_violette.mp4','bg/03_ceinture_asteroides.mp4','bg/04_trou_noir.mp4','bg/05_galaxie_or.mp4','bg/06_supernova.mp4','bg/07_aurore.mp4','bg/08_nebuleuse_rose.mp4','bg/09_pluie_meteores.mp4','bg/10_pulsar.mp4','bg/11_tempete_doree.mp4','bg/12_vortex_cramoisi.mp4'];
+const bgVar=()=>(Math.floor((S.depth-1)/10)+Math.floor(Math.floor((S.depth-1)/10)/6))%2;
 let vidFail=false,vidIdx=-1,vidCur=0,vidLive=false,vidKey='',vidTimer=0;
 const vidEls=[0,1].map(()=>{const v=document.createElement('video');v.className='bgv';v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.addEventListener('error',()=>{if(!v.getAttribute('src'))return;vidFail=true;vidLive=false;vidKey='';vidEls.forEach(x=>{x.style.opacity=0;});});return v;});
 {const bgc=$('bg');if(bgc&&bgc.parentNode&&bgc.parentNode.insertBefore&&bgc.nextSibling!==undefined)vidEls.forEach(v=>{try{bgc.parentNode.insertBefore(v,bgc.nextSibling);}catch(e){}});}
 const videosOn=()=>P.vid&&!vidFail&&qLevel>0&&typeof location!=='undefined'&&/^https?:/.test(location.protocol)&&document.visibilityState!=='hidden';
 function syncBgVideo(){
-  const on=videosOn(),key=on?'1|'+bgTo:'0';if(key===vidKey)return;vidKey=key;
+  const on=videosOn(),key=on?'1|'+bgTo+'|'+bgVar():'0';if(key===vidKey)return;vidKey=key;
   clearTimeout(vidTimer);
   if(!on){vidLive=false;vidIdx=-1;vidEls.forEach(v=>{v.style.opacity=0;try{v.pause();}catch(e){}});return;}
   const nx=vidEls[1-vidCur],old=vidEls[vidCur],idx=bgTo;
-  nx.src=BGV[idx];try{nx.load();}catch(e){}
+  nx.src=BGV[idx+6*bgVar()];try{nx.load();}catch(e){}
   const go=()=>{nx.removeEventListener('canplay',go);if(key!==vidKey)return;const pr=nx.play();if(pr&&pr.catch)pr.catch(()=>{});nx.style.opacity=1;old.style.opacity=0;vidLive=true;vidIdx=idx;vidTimer=setTimeout(()=>{if(old!==nx){try{old.pause();old.removeAttribute('src');old.load();}catch(e){}}},1800);vidCur=1-vidCur;};
   nx.addEventListener('canplay',go);
 }
