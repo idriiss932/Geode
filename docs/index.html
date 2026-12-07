@@ -536,7 +536,7 @@ html.light .qp.act .qa{color:#141826!important}
 #pdock{position:absolute;inset:0;display:none;pointer-events:none;z-index:4}
 #stage.hd #pdock{display:block}
 
-#pdock>*{position:absolute!important;pointer-events:auto;flex:none;margin:0}#pdock [data-k=bolt]{left:6px!important;top:6px!important}#pdock [data-k=magnet]{left:6px!important;bottom:6px!important}#pdock #nova{right:6px!important;top:6px!important;left:auto!important;bottom:auto!important}#pdock [data-k=midas]{right:6px!important;bottom:6px!important;left:auto!important;top:auto!important}#pdock [data-k=bolt],#pdock [data-k=magnet]{right:auto!important}#pdock [data-k=bolt],#pdock [data-k=midas]{bottom:auto}#pdock [data-k=bolt]{bottom:auto!important}#pdock [data-k=magnet]{top:auto!important}
+#pdock>*{position:absolute!important;pointer-events:auto;flex:none;margin:0}#pdock [data-k=bolt]{left:6px!important;bottom:52px!important;top:auto!important;right:auto!important}#pdock [data-k=magnet]{left:6px!important;bottom:6px!important;top:auto!important;right:auto!important}#pdock #nova{right:6px!important;bottom:52px!important;top:auto!important;left:auto!important}#pdock [data-k=midas]{right:6px!important;bottom:6px!important;top:auto!important;left:auto!important}
 #pdock .pwb{width:38px;height:38px}
 #pdock .pwb::before{inset:2px}#pdock .pwb svg{width:20px;height:20px}#pdock .pwb b{transform:scale(.8)}
 #pdock #nova{order:3;width:42px;height:42px}
@@ -947,7 +947,7 @@ function load(){
   try{const raw=localStorage.getItem(SAVEK);if(raw)r=parseSave(raw);if(!r){const bk=localStorage.getItem(BAKK);if(bk)r=parseSave(bk);}}catch(e){}
   if(!r)return false;S=r;return true;
 }
-const GAME_VER='7.0.2';
+const GAME_VER='7.0.3';
 async function forceUpdate(){
   save();
   try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();}if(window.caches){for(const k of await caches.keys())await caches.delete(k);}}catch(e){}
