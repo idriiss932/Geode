@@ -947,7 +947,7 @@ function load(){
   try{const raw=localStorage.getItem(SAVEK);if(raw)r=parseSave(raw);if(!r){const bk=localStorage.getItem(BAKK);if(bk)r=parseSave(bk);}}catch(e){}
   if(!r)return false;S=r;return true;
 }
-const GAME_VER='7.0.3';
+const GAME_VER='7.0.4';
 async function forceUpdate(){
   save();
   try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();}if(window.caches){for(const k of await caches.keys())await caches.delete(k);}}catch(e){}
@@ -2183,9 +2183,9 @@ applyMode();
 {const pn=$('panel'),gr=$('grip');let sy=0,sh=0,drag=false,lastTap=0;
  const lim=h=>Math.max(150,Math.min(innerHeight*.72,h));
  const setH=h=>{h=lim(h);pn.style.height=h+'px';pn.style.maxHeight='none';pn.style.minHeight='0';document.documentElement.style.setProperty('--phx',h+'px');return h;};
- const reset=()=>{pn.style.height='';pn.style.maxHeight='';pn.style.minHeight='';document.documentElement.style.removeProperty('--phx');P.ph=0;savePrefs();};
- applyPh=()=>{if(P.ph>0)setH(P.ph*innerHeight);};applyPh();
- addEventListener('resize',()=>{if(P.ph>0)setH(P.ph*innerHeight);});
+ const reset=()=>{pn.style.height='';pn.style.maxHeight='';pn.style.minHeight='';document.documentElement.style.removeProperty('--phx');P.ph=0;savePrefs();setH(dph());};
+ const dph=()=>(P.ph>0?P.ph:.38)*innerHeight;applyPh=()=>{setH(dph());};applyPh();
+ addEventListener('resize',()=>{setH(dph());});
  gr.addEventListener('pointerdown',e=>{const n=performance.now();if(n-lastTap<320){reset();lastTap=0;return;}lastTap=n;drag=true;panelDrag=true;sy=e.clientY;sh=pn.getBoundingClientRect().height;gr.classList.add('on');try{gr.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();});
  gr.addEventListener('pointermove',e=>{if(!drag)return;setH(sh-(e.clientY-sy));});
  const end=()=>{if(!drag)return;drag=false;panelDrag=false;ARSkey='';needRz=true;gr.classList.remove('on');const h=pn.getBoundingClientRect().height;if(Math.abs(h-sh)>3){P.ph=h/innerHeight;savePrefs();}};
