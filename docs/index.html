@@ -1042,7 +1042,7 @@ function load(){
   try{const raw=localStorage.getItem(SAVEK);if(raw)r=parseSave(raw);if(!r){const bk=localStorage.getItem(BAKK);if(bk)r=parseSave(bk);}}catch(e){}
   if(!r)return false;S=r;return true;
 }
-const GAME_VER='7.8.2';
+const GAME_VER='7.8.3';
 async function forceUpdate(){
   save();
   try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();}if(window.caches){for(const k of await caches.keys())await caches.delete(k);}}catch(e){}
@@ -2111,7 +2111,7 @@ function render(dt){
   for(const c of coinsFx){g.save();g.translate(c.x,c.y);g.rotate(c.r+c.t*6);g.fillStyle='hsl(42,100%,62%)';g.shadowColor='rgba(255,198,107,.9)';g.shadowBlur=0;g.beginPath();g.moveTo(0,-.022);g.lineTo(.015,0);g.lineTo(0,.022);g.lineTo(-.015,0);g.closePath();g.fill();g.fillStyle='rgba(255,255,255,.8)';g.beginPath();g.moveTo(0,-.022);g.lineTo(.015,0);g.lineTo(0,-.002);g.closePath();g.fill();g.restore();}
   // composition + lueur
   g=dg;g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,CW,CH);g.drawImage(SC,0,0,CW,CH);
-  if(qLevel>0){const idx=qLevel>=2?[0,1,2]:[1,2],wts=qLevel>=2?[.3,.3,.25]:[.4,.3];let src=SC;for(const k of idx){const p=PY[k];p.x.setTransform(1,0,0,1,0,0);p.x.clearRect(0,0,p.c.width,p.c.height);p.x.drawImage(src,0,0,p.c.width,p.c.height);src=p.c;}
+  if(qLevel>0){const idx=qLevel>=2?[0,1,2]:[1,2],wts=qLevel>=2?[.2,.22,.2]:[.3,.25];let src=SC;for(const k of idx){const p=PY[k];p.x.setTransform(1,0,0,1,0,0);p.x.clearRect(0,0,p.c.width,p.c.height);p.x.drawImage(src,0,0,p.c.width,p.c.height);src=p.c;}
   /* les 2-3 niveaux de lueur sont additionnés à basse résolution, puis un seul agrandissement plein écran (même rendu, 3x moins de fusions plein écran) */
   {const f0=PY[idx[0]].c;if(BM.width!==f0.width||BM.height!==f0.height){BM.width=f0.width;BM.height=f0.height;smooth(BMx);}BMx.globalCompositeOperation='source-over';BMx.globalAlpha=1;BMx.clearRect(0,0,BM.width,BM.height);BMx.globalCompositeOperation='lighter';
    idx.forEach((k,i)=>{BMx.globalAlpha=wts[i];BMx.drawImage(PY[k].c,0,0,BM.width,BM.height);});BMx.globalAlpha=1;BMx.globalCompositeOperation='source-over';
@@ -2316,7 +2316,7 @@ if(had){
 }
 if(dailyReady())setTimeout(()=>toast(_T('🎁 Ton coffre du jour est prêt (onglet Missions)')),2600);
 dispCoins=S.coins;genBoard();syncComets();buildTabs();buildList();applyPrefs();
-function pRs(){const k=pL>=3?.68:pL>=2?.84:1;if(k!==(window.__rsc||1)){window.__rsc=k;needRz=true;}}
+function pRs(){const k=pL>=4?.67:pL>=3?.8:pL>=2?.9:1;if(k!==(window.__rsc||1)){window.__rsc=k;needRz=true;}}
 let last=performance.now(),uiT=0,saveT=0,qFrames=0,qSlow=0,emaDt=.016,pL=0,pDt=.016,pSl=0,pFa=0;
 let lastR=0,fpsE=.016,fpsT=0;
 
@@ -2351,8 +2351,8 @@ window.__t0=Date.now();
 function frame(now){
   if(P.bat&&now-lastR<(now-lastIn>10000?60:30)){requestAnimationFrame(frame);return;}lastR=now;
   let dt=(now-last)/1000;last=now;
-  if(dt>0&&dt<.5){fpsE+=(dt-fpsE)*.05;fpsT+=dt;if(fpsT>.5){fpsT=0;if(P.fps)fpsEl.textContent=Math.round(1/fpsE)+' fps · Q'+qLevel;}}
-  if(qSet==='auto'&&dt>0&&dt<.5){pDt+=(dt-pDt)*.08;if(pDt>.0195){pFa=0;if(++pSl>40&&pL<3){pL++;pSl=0;pDt=.016;pRs();}}else if(pDt<.0155){pSl=0;if(++pFa>1800&&pL>0){pL--;pFa=0;pRs();}}else{pSl=Math.max(0,pSl-1);}}
+  if(dt>0&&dt<.5){fpsE+=(dt-fpsE)*.05;fpsT+=dt;if(fpsT>.5){fpsT=0;if(P.fps)fpsEl.textContent=Math.round(1/fpsE)+' fps · Q'+qLevel+' · ×'+DPR.toFixed(1)+' L'+pL;}}
+  if(qSet==='auto'&&dt>0&&dt<.5){pDt+=(dt-pDt)*.08;if(pDt>.0215){pFa=0;if(++pSl>60&&pL<4){pL++;pSl=0;pDt=.016;pRs();}}else if(pDt<.0155){pSl=0;if(++pFa>1800&&pL>0){pL--;pFa=0;pRs();}}else{pSl=Math.max(0,pSl-1);}}
   if(qSet==='auto'&&dt<.5){if(++qFrames>90){emaDt+=(dt-emaDt)*.06;if(emaDt>.036){if(++qSlow>100&&qLevel>0){setQ(qLevel-1);qSlow=0;emaDt=.016;qFrames=60;}}else qSlow=Math.max(0,qSlow-2);}}
   if(dt>4){const gn=offlineGain(dt);S.coins+=gn;S.total+=gn;if(gn>1)showAway(dt,gn);dt=.033;}
   dt=Math.min(dt,P.bat?.12:.05);
