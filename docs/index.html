@@ -1042,7 +1042,7 @@ function load(){
   try{const raw=localStorage.getItem(SAVEK);if(raw)r=parseSave(raw);if(!r){const bk=localStorage.getItem(BAKK);if(bk)r=parseSave(bk);}}catch(e){}
   if(!r)return false;S=r;return true;
 }
-const GAME_VER='7.8.4';
+const GAME_VER='7.8.5';
 async function forceUpdate(){
   save();
   try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();}if(window.caches){for(const k of await caches.keys())await caches.delete(k);}}catch(e){}
@@ -1250,7 +1250,7 @@ function moveComet(c,dt){
         else{if(dot<0){c.vx-=2*dot*nx;c.vy-=2*dot*ny;}c.x=b.x+nx*rr;c.y=b.y+ny*rr;}}}
   }
   const m=Math.hypot(c.vx,c.vy)||1;c.vx/=m;c.vy/=m;
-  if(!SIM){c.trail.push(c.x,c.y);if(c.trail.length>(qLevel>0?30:16))c.trail.splice(0,2);}
+  if(!SIM){c.trail.push(c.x,c.y);if(c.trail.length>(qLevel>0?18:10))c.trail.splice(0,2);}
 }
 function step(dt){
   T+=dt;
